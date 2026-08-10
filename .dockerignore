@@ -1,0 +1,11 @@
+.git/
+.venv/
+.uv-cache/
+.uv-cache-verify/
+.codex-tools/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+*.log
+.env
+

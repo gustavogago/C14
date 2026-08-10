@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Detalhe do deal - DealFlow IB{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">{{ deal.deal_type }}</p>
+        <h1>{{ deal.title }}</h1>
+    </div>
+    <div class="header-actions">
+        <a class="secondary-link" href="{{ url_for('edit_deal', deal_id=deal.id) }}">Editar</a>
+        <a class="secondary-link" href="{{ url_for('deals') }}">Voltar</a>
+    </div>
+</section>
+
+<section class="detail-grid">
+    <div class="panel">
+        <h2>Resumo</h2>
+        <dl class="definition-grid">
+            <div><dt>Cliente principal</dt><dd>{{ deal.client_name }}</dd></div>
+            <div><dt>Contraparte</dt><dd>{{ deal.counterparty_client_name or "-" }}</dd></div>
+            <div><dt>Estagio</dt><dd>{{ deal.stage }}</dd></div>
+            <div><dt>Valor</dt><dd>US$ {{ "{:,.0f}".format(deal.transaction_value or 0) }}</dd></div>
+            <div><dt>Probabilidade</dt><dd>{{ deal.probability }}%</dd></div>
+            <div><dt>Close esperado</dt><dd>{{ deal.expected_close_date or "-" }}</dd></div>
+        </dl>
+        <p class="description">{{ deal.description or "Sem descricao registrada." }}</p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h2>Equipe do deal</h2>
+        </div>
+        <form action="{{ url_for('assign_banker', deal_id=deal.id) }}" method="post" class="inline-form">
+            <select name="banker_id" required>
+                {% for banker in bankers %}
+                <option value="{{ banker.id }}">{{ banker.name }} - {{ banker.role }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="role_on_deal" placeholder="Funcao no deal" required>
+            <button type="submit" class="primary-button compact">Associar</button>
+        </form>
+        <div class="task-list">
+            {% for banker in deal.bankers %}
+            <article class="task-item">
+                <div>
+                    <strong>{{ banker.name }}</strong>
+                    <span>{{ banker.role }} - {{ banker.role_on_deal }}</span>
+                </div>
+                <form action="{{ url_for('remove_banker', deal_id=deal.id, banker_id=banker.id) }}" method="post">
+                    <button type="submit" class="link-button danger">Remover</button>
+                </form>
+            </article>
+            {% else %}
+            <p class="empty">Nenhum banker associado.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-heading">
+        <h2>Tarefas deste deal</h2>
+        <a href="{{ url_for('tasks') }}">Gerenciar tarefas</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tarefa</th>
+                    <th>Dono</th>
+                    <th>Prazo</th>
+                    <th>Status</th>
+                    <th>Prioridade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.owner }}</td>
+                    <td>{{ task.due_date or "-" }}</td>
+                    <td><span class="status-pill">{{ task.status }}</span></td>
+                    <td><span class="priority {{ task.priority|lower }}">{{ task.priority }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty">Nenhuma tarefa cadastrada para este deal.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

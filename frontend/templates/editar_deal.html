@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Editar deal - DealFlow IB{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Mandatos</p>
+        <h1>Editar deal</h1>
+    </div>
+    <a class="secondary-link" href="{{ url_for('deal_detail', deal_id=deal.id) }}">Voltar</a>
+</section>
+
+<form method="post" class="form-panel narrow">
+    <label>Cliente principal
+        <select name="client_id" required>
+            {% for client in clients %}
+            <option value="{{ client.id }}" {% if client.id == deal.client_id %}selected{% endif %}>{{ client.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Contraparte
+        <select name="counterparty_client_id">
+            <option value="">Sem contraparte</option>
+            {% for client in clients %}
+            <option value="{{ client.id }}" {% if client.id == deal.counterparty_client_id %}selected{% endif %}>{{ client.name }}</option>
+            {% endfor %}
+        </select>
+        <span class="field-hint">Obrigatorio para deals de M&A.</span>
+    </label>
+    <label>Titulo
+        <input type="text" name="title" value="{{ deal.title }}" required>
+    </label>
+    <label>Tipo
+        <select name="deal_type" required>
+            {% for deal_type in ["M&A", "Debt Capital Markets", "Equity Capital Markets", "Restructuring"] %}
+            <option value="{{ deal_type }}" {% if deal.deal_type == deal_type %}selected{% endif %}>{{ deal_type }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Estagio
+        <select name="stage" required>
+            {% for stage in ["Prospecting", "Pitch", "Due Diligence", "Management Presentation", "Credit Committee", "Signing", "Closed"] %}
+            <option value="{{ stage }}" {% if deal.stage == stage %}selected{% endif %}>{{ stage }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <div class="form-row">
+        <label>Valor estimado
+            <input type="number" name="transaction_value" min="0" step="1000000" value="{{ deal.transaction_value or '' }}">
+        </label>
+        <label>Probabilidade
+            <input type="number" name="probability" min="0" max="100" value="{{ deal.probability }}" required>
+        </label>
+    </div>
+    <label>Fechamento esperado
+        <input type="date" name="expected_close_date" value="{{ deal.expected_close_date or '' }}">
+    </label>
+    <label>Descricao
+        <textarea name="description" rows="3">{{ deal.description or '' }}</textarea>
+    </label>
+    <button type="submit" class="primary-button">Atualizar</button>
+</form>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Editar banker - DealFlow IB{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Equipe</p>
+        <h1>Editar banker</h1>
+    </div>
+    <a class="secondary-link" href="{{ url_for('bankers') }}">Voltar</a>
+</section>
+
+<form method="post" class="form-panel narrow">
+    <label>Nome
+        <input type="text" name="name" value="{{ banker.name }}" required>
+    </label>
+    <label>Email
+        <input type="email" name="email" value="{{ banker.email }}" required>
+    </label>
+    <label>Cargo
+        <select name="role" required>
+            {% for role in ["Analyst", "Associate", "Vice President", "Director", "Managing Director"] %}
+            <option value="{{ role }}" {% if banker.role == role %}selected{% endif %}>{{ role }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Escritorio
+        <input type="text" name="office" value="{{ banker.office }}" required>
+    </label>
+    <button type="submit" class="primary-button">Atualizar</button>
+</form>
+{% endblock %}

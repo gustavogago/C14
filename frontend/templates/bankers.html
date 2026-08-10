@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Bankers - DealFlow IB{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Equipe</p>
+        <h1>Bankers</h1>
+    </div>
+</section>
+
+<section class="workbench">
+    <form method="post" class="form-panel">
+        <h2>Novo banker</h2>
+        <label>Nome
+            <input type="text" name="name" required>
+        </label>
+        <label>Email
+            <input type="email" name="email" required>
+        </label>
+        <label>Cargo
+            <select name="role" required>
+                <option>Analyst</option>
+                <option>Associate</option>
+                <option>Vice President</option>
+                <option>Director</option>
+                <option>Managing Director</option>
+            </select>
+        </label>
+        <label>Escritorio
+            <input type="text" name="office" required>
+        </label>
+        <button type="submit" class="primary-button">Salvar banker</button>
+    </form>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h2>Equipe cadastrada</h2>
+            <span>{{ bankers|length }} pessoas</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Cargo</th>
+                        <th>Escritorio</th>
+                        <th>Deals</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for banker in bankers %}
+                    <tr>
+                        <td>{{ banker.name }}</td>
+                        <td>{{ banker.email }}</td>
+                        <td>{{ banker.role }}</td>
+                        <td>{{ banker.office }}</td>
+                        <td>{{ banker.active_deals or 0 }}</td>
+                        <td class="row-actions">
+                            <a href="{{ url_for('edit_banker', banker_id=banker.id) }}">Editar</a>
+                            <form action="{{ url_for('delete_banker', banker_id=banker.id) }}" method="post">
+                                <button type="submit" class="link-button danger">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty">Nenhum banker cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

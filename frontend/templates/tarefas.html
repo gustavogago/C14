@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Tarefas - DealFlow IB{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Execucao</p>
+        <h1>Tarefas</h1>
+    </div>
+</section>
+
+<section class="workbench">
+    <form method="post" class="form-panel">
+        <h2>Nova tarefa</h2>
+        <label>Deal
+            <select name="deal_id" required>
+                {% for deal in deals %}
+                <option value="{{ deal.id }}">{{ deal.title }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Titulo
+            <input type="text" name="title" required>
+        </label>
+        <label>Responsavel
+            <input type="text" name="owner" required>
+        </label>
+        <label>Prazo
+            <input type="date" name="due_date">
+        </label>
+        <div class="form-row">
+            <label>Status
+                <select name="status" required>
+                    <option>Open</option>
+                    <option>In Progress</option>
+                    <option>Blocked</option>
+                    <option>Done</option>
+                </select>
+            </label>
+            <label>Prioridade
+                <select name="priority" required>
+                    <option>Low</option>
+                    <option selected>Medium</option>
+                    <option>High</option>
+                </select>
+            </label>
+        </div>
+        <button type="submit" class="primary-button">Salvar tarefa</button>
+    </form>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h2>Lista de execucao</h2>
+            <span>{{ tasks|length }} tarefas</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tarefa</th>
+                        <th>Deal</th>
+                        <th>Cliente</th>
+                        <th>Dono</th>
+                        <th>Prazo</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td>{{ task.title }} <span class="priority {{ task.priority|lower }}">{{ task.priority }}</span></td>
+                        <td>{{ task.deal_title }}</td>
+                        <td>{{ task.client_name }}</td>
+                        <td>{{ task.owner }}</td>
+                        <td>{{ task.due_date or "-" }}</td>
+                        <td>
+                            <form action="{{ url_for('update_task_status', task_id=task.id) }}" method="post" class="status-form">
+                                <select name="status">
+                                    {% for status in ["Open", "In Progress", "Blocked", "Done"] %}
+                                    <option value="{{ status }}" {% if task.status == status %}selected{% endif %}>{{ status }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="compact-button">OK</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post">
+                                <button type="submit" class="link-button danger">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="empty">Nenhuma tarefa cadastrada.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

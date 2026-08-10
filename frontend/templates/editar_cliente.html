@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Editar cliente - DealFlow IB{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Coverage</p>
+        <h1>Editar cliente</h1>
+    </div>
+    <a class="secondary-link" href="{{ url_for('clients') }}">Voltar</a>
+</section>
+
+<form method="post" class="form-panel narrow">
+    <label>Nome
+        <input type="text" name="name" value="{{ client.name }}" required>
+    </label>
+    <label>Setor
+        <input type="text" name="sector" value="{{ client.sector }}" required>
+    </label>
+    <label>Pais
+        <input type="text" name="country" value="{{ client.country }}" required>
+    </label>
+    <label>Relationship owner
+        <input type="text" name="relationship_owner" value="{{ client.relationship_owner }}" required>
+    </label>
+    <button type="submit" class="primary-button">Atualizar</button>
+</form>
+{% endblock %}

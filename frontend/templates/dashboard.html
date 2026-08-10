@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DealFlow IB{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Investment Banking</p>
+        <h1>Pipeline de deals</h1>
+    </div>
+    <a class="primary-link" href="{{ url_for('deals') }}">Novo deal</a>
+</section>
+
+<section class="metric-grid">
+    <article class="metric-card">
+        <span>Clientes</span>
+        <strong>{{ clients|length }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Deals ativos</span>
+        <strong>{{ deals|length }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Pipeline total</span>
+        <strong>US$ {{ "{:,.0f}".format(total_pipeline) }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Pipeline ponderado</span>
+        <strong>US$ {{ "{:,.0f}".format(weighted_pipeline) }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Tarefas abertas</span>
+        <strong>{{ open_tasks|length }}</strong>
+    </article>
+    <article class="metric-card">
+        <span>Bankers</span>
+        <strong>{{ bankers|length }}</strong>
+    </article>
+</section>
+
+<section class="split-layout">
+    <div class="panel">
+        <div class="panel-heading">
+            <h2>Deals por prioridade</h2>
+            <a href="{{ url_for('deals') }}">Ver todos</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Deal</th>
+                        <th>Cliente principal</th>
+                        <th>Contraparte</th>
+                        <th>Estagio</th>
+                        <th>Prob.</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for deal in deals[:6] %}
+                    <tr>
+                        <td><a href="{{ url_for('deal_detail', deal_id=deal.id) }}">{{ deal.title }}</a></td>
+                        <td>{{ deal.client_name }}</td>
+                        <td>{{ deal.counterparty_client_name or "-" }}</td>
+                        <td><span class="status-pill">{{ deal.stage }}</span></td>
+                        <td>{{ deal.probability }}%</td>
+                        <td>US$ {{ "{:,.0f}".format(deal.transaction_value or 0) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty">Nenhum deal cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h2>Execucao</h2>
+            <a href="{{ url_for('tasks') }}">Ver tarefas</a>
+        </div>
+        <div class="task-list">
+            {% for task in open_tasks[:6] %}
+            <article class="task-item">
+                <div>
+                    <strong>{{ task.title }}</strong>
+                    <span>{{ task.client_name }} - {{ task.deal_title }}</span>
+                </div>
+                <span class="priority {{ task.priority|lower }}">{{ task.priority }}</span>
+            </article>
+            {% else %}
+            <p class="empty">Nenhuma tarefa aberta.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

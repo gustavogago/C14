@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Deals - DealFlow IB{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Mandatos</p>
+        <h1>Deals</h1>
+    </div>
+</section>
+
+<section class="workbench">
+    <form method="post" class="form-panel">
+        <h2>Novo deal</h2>
+        <label>Cliente principal
+            <select name="client_id" required>
+                {% for client in clients %}
+                <option value="{{ client.id }}">{{ client.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Contraparte
+            <select name="counterparty_client_id">
+                <option value="">Sem contraparte</option>
+                {% for client in clients %}
+                <option value="{{ client.id }}">{{ client.name }}</option>
+                {% endfor %}
+            </select>
+            <span class="field-hint">Obrigatorio para deals de M&A.</span>
+        </label>
+        <label>Titulo
+            <input type="text" name="title" required>
+        </label>
+        <label>Tipo
+            <select name="deal_type" required>
+                <option>M&A</option>
+                <option>Debt Capital Markets</option>
+                <option>Equity Capital Markets</option>
+                <option>Restructuring</option>
+            </select>
+        </label>
+        <label>Estagio
+            <select name="stage" required>
+                <option>Prospecting</option>
+                <option>Pitch</option>
+                <option>Due Diligence</option>
+                <option>Management Presentation</option>
+                <option>Credit Committee</option>
+                <option>Signing</option>
+                <option>Closed</option>
+            </select>
+        </label>
+        <div class="form-row">
+            <label>Valor estimado
+                <input type="number" name="transaction_value" min="0" step="1000000">
+            </label>
+            <label>Probabilidade
+                <input type="number" name="probability" min="0" max="100" value="50" required>
+            </label>
+        </div>
+        <label>Fechamento esperado
+            <input type="date" name="expected_close_date">
+        </label>
+        <label>Descricao
+            <textarea name="description" rows="3"></textarea>
+        </label>
+        <button type="submit" class="primary-button">Salvar deal</button>
+    </form>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <h2>Pipeline</h2>
+            <span>{{ deals|length }} deals</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Deal</th>
+                        <th>Cliente principal</th>
+                        <th>Contraparte</th>
+                        <th>Tipo</th>
+                        <th>Estagio</th>
+                        <th>Prob.</th>
+                        <th>Valor</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for deal in deals %}
+                    <tr>
+                        <td><a href="{{ url_for('deal_detail', deal_id=deal.id) }}">{{ deal.title }}</a></td>
+                        <td>{{ deal.client_name }}</td>
+                        <td>{{ deal.counterparty_client_name or "-" }}</td>
+                        <td>{{ deal.deal_type }}</td>
+                        <td><span class="status-pill">{{ deal.stage }}</span></td>
+                        <td>{{ deal.probability }}%</td>
+                        <td>US$ {{ "{:,.0f}".format(deal.transaction_value or 0) }}</td>
+                        <td class="row-actions">
+                            <a href="{{ url_for('edit_deal', deal_id=deal.id) }}">Editar</a>
+                            <form action="{{ url_for('delete_deal', deal_id=deal.id) }}" method="post">
+                                <button type="submit" class="link-button danger">Excluir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="empty">Nenhum deal cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
